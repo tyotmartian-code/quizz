@@ -1,0 +1,2866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Random 20-Question SCIENCE and TECHNOLOGY Revision Quiz </title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body{
+      font-family: Arial, sans-serif;
+      margin:0;
+      background:#f4f6fb;
+      color:#222;
+    }
+    header{
+      background:#3949ab;
+      color:#fff;
+      padding:10px 15px;
+      position:sticky;
+      top:0;
+      z-index:10;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    header h1{
+      margin:0;
+      font-size:18px;
+    }
+    .header-right{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .controls{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+    button{
+      padding:4px 10px;
+      font-size:13px;
+      border:none;
+      border-radius:4px;
+      cursor:pointer;
+      font-weight:600;
+      background:#ffb300;
+      color:#222;
+    }
+    button:hover{
+      background:#ffa000;
+    }
+    .score-display{
+      font-size:13px;
+      font-weight:600;
+      white-space:nowrap;
+    }
+    main{
+      max-width:1000px;
+      margin:15px auto 30px;
+      padding:0 10px;
+    }
+    .info{
+      font-size:13px;
+      color:#444;
+      margin-bottom:10px;
+    }
+    .question-card{
+      background:#fff;
+      border-radius:6px;
+      padding:10px 12px;
+      margin-bottom:10px;
+      box-shadow:0 1px 3px rgba(0,0,0,0.12);
+    }
+    .question-header{
+      font-size:11px;
+      color:#777;
+      margin-bottom:4px;
+    }
+    .question-text{
+      font-size:14px;
+      font-weight:600;
+      margin-bottom:6px;
+    }
+    .options label{
+      display:block;
+      font-size:13px;
+      margin-bottom:3px;
+      cursor:pointer;
+    }
+    .options input{
+      margin-right:6px;
+    }
+    .question-card.correct{
+      border-left:4px solid #4caf50;
+    }
+    .question-card.incorrect{
+      border-left:4px solid #f44336;
+    }
+    .result-box{
+      display:none;
+      margin-top:15px;
+      padding:10px;
+      border-radius:6px;
+      background:#e3f2fd;
+      font-size:14px;
+    }
+    .small-note{
+      font-size:12px;
+      color:#555;
+      margin-top:4px;
+    }
+    .explanation{
+      margin-top:5px;
+      font-size:12px;
+      color:#333;
+      background:#f9fbe7;
+      border-radius:4px;
+      padding:6px;
+    }
+    @media(max-width:600px){
+      header{
+        flex-direction:column;
+        align-items:flex-start;
+      }
+      .header-right{
+        width:100%;
+        justify-content:space-between;
+      }
+      .score-display{
+        margin-left:auto;
+      }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>GRADE 4 - SCIENCE TECH Quiz (QBank)</h1>
+
+        <!-- Progress bar goes HERE -->
+    <div style="width:180px;">
+        <div style="font-size:11px; color:#fff;" id="progressText">Progress: 0 / 0 answered</div>
+        <div style="background:#222; width:100%; height:6px; border-radius:4px; margin-top:3px;">
+            <div id="progressFill" style="height:6px; width:0%; background:#76ff03; border-radius:4px;"></div>
+        </div>
+    </div>
+
+
+  <div class="header-right">
+    <div class="controls">
+      <button id="newQuizBtn">New Quiz (20 Random)</button>
+      <button id="submitBtn">Submit Answers</button>
+    </div>
+    <div id="scoreDisplay" class="score-display">Score: 0/20 (0%)</div>
+  </div>
+<button id="resetProgressBtn" 
+style="background:#ff4444; color:white; border:none; padding:5px 10px;
+font-size:11px; border-radius:4px; margin-top:6px; cursor:pointer;">
+Reset Progress
+</button>
+
+</header>
+
+<main>
+  <p class="info">
+    The <b>Progress Bar</b> tracks your progress throughout the whole Quiz.
+  </p>
+
+  <div id="quizContainer"></div>
+
+  <div id="resultBox" class="result-box"></div>
+  <p class="small-note">
+    Tip: Press <strong>New Quiz</strong> or refresh the page for another 20-question Quiz.
+  </p>
+</main>
+
+<script>
+  // =====================================================
+  // QBank TEXT
+  // -----------------------------------------------------
+  // Rules:
+  // - Each question block is separated by a line containing only: ---
+  // - Lines starting with // are comments (ignored by parser).
+  // - Fields start with #NAME: value
+  // - MCQ fields used by this renderer:
+  //   #TOPIC, #QUESTION, #OPTION A, #OPTION B, #OPTION C, #OPTION D, #ANSWER, #EXPLAIN
+  // - #ANSWER should be A, B, C or D (letter).
+  // You can delete these sample blocks and paste your own.
+  // =====================================================
+
+  const qbankText = `
+#TOPIC: Health
+#QUESTION: The doctor for teeth is called a _________.
+#OPTION A: doctor
+#OPTION B: surgeon
+#OPTION C: dentist
+#OPTION D: health worker
+#ANSWER: C
+#EXPLAIN: Dentists are trained specially to check, clean and treat human teeth.
+---
+#TOPIC: Health
+#QUESTION: Premolars are used for _________ and grinding food.
+#OPTION A: biting
+#OPTION B: crushing
+#OPTION C: tearing
+#OPTION D: swallowing
+#ANSWER: B
+#EXPLAIN: Premolars crush food so it becomes soft and easy to swallow safely.
+---
+#TOPIC: Health
+#QUESTION: You should brush your teeth at least _________ a day.
+#OPTION A: once
+#OPTION B: twice
+#OPTION C: five times
+#OPTION D: many times
+#ANSWER: B
+#EXPLAIN: Brushing twice removes germs and stops teeth from decaying or smelling.
+---
+#TOPIC: Health
+#QUESTION: Which of the following can cause tooth decay?
+#OPTION A: Drinking plenty of water
+#OPTION B: Brushing teeth at least twice a day
+#OPTION C: Eating sugary foods
+#OPTION D: Eating fruits and vegetables
+#ANSWER: C
+#EXPLAIN: Sugary foods stick to teeth and allow harmful bacteria to grow quickly.
+---
+#TOPIC: Home Management
+#QUESTION: You can create a safe cooking environment by maintaining a _________ kitchen.
+#OPTION A: dirty
+#OPTION B: clean
+#OPTION C: partly clean
+#OPTION D: elegant
+#ANSWER: B
+#EXPLAIN: A clean kitchen reduces germs and prevents accidents caused by dirt.
+---
+#TOPIC: Home Management
+#QUESTION: You should put meat in a _________ to keep it fresh.
+#OPTION A: pot
+#OPTION B: refrigerator
+#OPTION C: dried
+#OPTION D: smoke
+#ANSWER: B
+#EXPLAIN: Refrigerators slow bacteria growth, keeping meat safe for longer periods.
+---
+#TOPIC: Home Management
+#QUESTION: To keep food safe you should _________.
+#OPTION A: wash your hands before handling it
+#OPTION B: store it in the sun
+#OPTION C: eat it after a year
+#OPTION D: store it in a hot place
+#ANSWER: A
+#EXPLAIN: Clean hands stop germs from entering food and causing sickness.
+---
+#TOPIC: Health
+#QUESTION: You get tapeworms by eating _________ meat.
+#OPTION A: cooked
+#OPTION B: fried
+#OPTION C: roasted
+#OPTION D: undercooked
+#ANSWER: D
+#EXPLAIN: Undercooked meat may contain worms that survive and infect humans.
+---
+#TOPIC: Health
+#QUESTION: What is one way whooping cough can spread from person to person?
+#OPTION A: By touching clean water
+#OPTION B: By eating healthy food
+#OPTION C: By coughing or sneezing near others
+#OPTION D: By playing outside in the sun
+#ANSWER: C
+#EXPLAIN: Germs from coughs travel through air and infect nearby people easily.
+---
+#TOPIC: Health
+#QUESTION: Which of the following is a child-killer disease?
+#OPTION A: Measles
+#OPTION B: Cholera
+#OPTION C: Flu
+#OPTION D: Diarrhoea
+#ANSWER: A
+#EXPLAIN: Measles spreads quickly and can seriously harm young children’s health.
+---
+#TOPIC: Nutrition
+#QUESTION: Proteins are found in _________.
+#OPTION A: sadza
+#OPTION B: sugars
+#OPTION C: eggs
+#OPTION D: vegetables
+#ANSWER: C
+#EXPLAIN: Eggs contain proteins that build body tissues and repair muscles.
+---
+#TOPIC: Nutrition
+#QUESTION: Which food gives the body carbohydrates?
+#OPTION A: Eggs
+#OPTION B: Bread
+#OPTION C: Orange
+#OPTION D: Salt
+#ANSWER: B
+#EXPLAIN: Bread provides carbohydrates which give energy for daily activities.
+---
+#TOPIC: Nutrition
+#QUESTION: Which nutrient gives the body extra energy and warmth?
+#OPTION A: Fats
+#OPTION B: Carbohydrates
+#OPTION C: Proteins
+#OPTION D: Vitamins
+#ANSWER: A
+#EXPLAIN: Fats store energy and help keep the body warm in cold conditions.
+---
+#TOPIC: Nutrition
+#QUESTION: A meal with all the nutrients is called a _________ meal.
+#OPTION A: diet
+#OPTION B: balanced
+#OPTION C: diet
+#OPTION D: nutrient
+#ANSWER: B
+#EXPLAIN: A balanced meal contains all nutrient groups needed for healthy growth.
+---
+#TOPIC: Nutrition
+#QUESTION: Mineral salts are found in these except _________.
+#OPTION A: spinach
+#OPTION B: avocado
+#OPTION C: water
+#OPTION D: maize
+#ANSWER: D
+#EXPLAIN: Maize mostly contains carbohydrates, not many mineral salts.
+---
+#TOPIC: Food Processing
+#QUESTION: The following are food processing methods except _________.
+#OPTION A: winnowing
+#OPTION B: welding
+#OPTION C: sorting
+#OPTION D: grinding
+#ANSWER: B
+#EXPLAIN: Welding joins metal; it is not used when processing foods.
+---
+#TOPIC: Food Processing
+#QUESTION: Which tool is common in grinding flour?
+#OPTION A: milling machine
+#OPTION B: mortar and pestle
+#OPTION C: blend
+#OPTION D: stove
+#ANSWER: B
+#EXPLAIN: Mortar and pestle crush grains into flour using strong pounding.
+---
+#TOPIC: Food Processing
+#QUESTION: Which one is a traditional method used to separate grains?
+#OPTION A: winnowing
+#OPTION B: milling
+#OPTION C: grinding
+#OPTION D: crushing
+#ANSWER: A
+#EXPLAIN: Winnowing uses wind to remove chaff from grains after harvesting.
+---
+#TOPIC: Food Processing
+#QUESTION: Which food is often ground into a fine powder for brewing?
+#OPTION A: maize
+#OPTION B: wheat
+#OPTION C: coffee bean
+#OPTION D: rapoko
+#ANSWER: D
+#EXPLAIN: Rapoko grain is commonly milled into fine flour for brewing traditional drinks.
+---
+#TOPIC: Food Industry
+#QUESTION: Which of the following is not a food industry career path?
+#OPTION A: chef
+#OPTION B: gardener
+#OPTION C: biologist
+#OPTION D: food scientist
+#ANSWER: B
+#EXPLAIN: Gardeners care for plants but do not process or study foods professionally.
+---
+#TOPIC: Home Management
+#QUESTION: Meal planning is _________.
+#OPTION A: eating any food at any time
+#OPTION B: planning meals ahead of time
+#OPTION C: skipping meals
+#OPTION D: eating only snacks
+#ANSWER: B
+#EXPLAIN: Planning meals early helps families choose healthy foods every day.
+---
+#TOPIC: Home Management
+#QUESTION: Budgeting helps a family to _________.
+#OPTION A: waste money
+#OPTION B: save money
+#OPTION C: buy more junk food
+#OPTION D: ignore prices
+#ANSWER: B
+#EXPLAIN: Budgeting controls spending and helps families keep extra money safe.
+---
+#TOPIC: Home Management
+#QUESTION: Impulse buying means _________.
+#OPTION A: buying goods you planned to buy
+#OPTION B: buying what you need only
+#OPTION C: buying things you did not plan for
+#OPTION D: never buying anything
+#ANSWER: C
+#EXPLAIN: Impulse buying happens when someone buys items suddenly without planning.
+---
+#TOPIC: Nutrition
+#QUESTION: Which food nutrient builds strong muscles?
+#OPTION A: carbohydrates
+#OPTION B: fats
+#OPTION C: proteins
+#OPTION D: vitamins
+#ANSWER: C
+#EXPLAIN: Proteins repair tissues and grow strong muscles in children’s bodies.
+---
+#TOPIC: Nutrition
+#QUESTION: Which nutrient keeps the body warm and gives extra energy?
+#OPTION A: carbohydrates
+#OPTION B: fats
+#OPTION C: vitamins
+#OPTION D: mineral salts
+#ANSWER: B
+#EXPLAIN: Fats store heat and provide long-lasting energy for the body.
+---
+#TOPIC: Nutrition
+#QUESTION: Which nutrient helps build strong bones and teeth?
+#OPTION A: proteins
+#OPTION B: vitamins
+#OPTION C: carbohydrates
+#OPTION D: mineral salts
+#ANSWER: D
+#EXPLAIN: Mineral salts like calcium strengthen bones and help teeth grow properly.
+---
+#TOPIC: Agriculture
+#QUESTION: _________ are living organisms that damage or destroy crops.
+#OPTION A: crop pests
+#OPTION B: fertiliser
+#OPTION C: flowers
+#OPTION D: soil organisms
+#ANSWER: A
+#EXPLAIN: Crop pests feed on crops, reducing harvests and damaging plant growth.
+---
+#TOPIC: Agriculture
+#QUESTION: Growing different crops on the same land in different seasons is called _________.
+#OPTION A: weeding
+#OPTION B: overgrazing
+#OPTION C: crop rotation
+#OPTION D: agriculture
+#ANSWER: C
+#EXPLAIN: Crop rotation breaks pest cycles and improves soil fertility naturally.
+---
+#TOPIC: Agriculture
+#QUESTION: The following are crop pests except _________.
+#OPTION A: aphids
+#OPTION B: birds
+#OPTION C: houseflies
+#OPTION D: fungi
+#ANSWER: D
+#EXPLAIN: Fungi cause diseases but are not animals that attack crops.
+---
+#TOPIC: Agriculture
+#QUESTION: Which of the following is a method of removing unwanted plants?
+#OPTION A: weeding
+#OPTION B: flowering
+#OPTION C: raking
+#OPTION D: watering
+#ANSWER: A
+#EXPLAIN: Weeding removes harmful plants so crops get enough nutrients and space.
+---
+#TOPIC: Agriculture
+#QUESTION: How does crop rotation help control pests?
+#OPTION A: by using more soil
+#OPTION B: by stopping pests from staying
+#OPTION C: by watering the plant
+#OPTION D: by increasing the harvest
+#ANSWER: B
+#EXPLAIN: Changing crops confuses pests and stops them from multiplying.
+---
+#TOPIC: Agriculture
+#QUESTION: What is the first stage in the life cycle of a bean plant?
+#OPTION A: flowering
+#OPTION B: germination
+#OPTION C: harvesting
+#OPTION D: growth
+#ANSWER: B
+#EXPLAIN: Germination begins when seeds start developing roots and shoots.
+---
+#TOPIC: Agriculture
+#QUESTION: What do bean seeds need to start growing?
+#OPTION A: sunshine and air
+#OPTION B: water and soil
+#OPTION C: water, sunshine and air
+#OPTION D: only sunlight
+#ANSWER: C
+#EXPLAIN: Seeds sprout when they receive enough water, air and sunlight.
+---
+#TOPIC: Agriculture
+#QUESTION: What happens during germination?
+#OPTION A: the seed becomes a flower
+#OPTION B: the seed starts to grow roots and leaves
+#OPTION C: the seed dies
+#OPTION D: the seed turns into a fruit
+#ANSWER: B
+#EXPLAIN: During germination, new roots and leaves form from the young seedling.
+---
+#TOPIC: Agriculture
+#QUESTION: What does the flower do in a bean plant’s life cycle?
+#OPTION A: it provides shade
+#OPTION B: it attracts insects for pollination
+#OPTION C: it grows leaves
+#OPTION D: it makes the plant taller
+#ANSWER: B
+#EXPLAIN: Flowers invite insects which help plants make seeds through pollination.
+---
+#TOPIC: Agriculture
+#QUESTION: What is the final stage of the life cycle of a bean plant?
+#OPTION A: germination
+#OPTION B: harvesting
+#OPTION C: growth
+#OPTION D: flowering
+#ANSWER: B
+#EXPLAIN: Harvesting happens when beans are fully mature and ready for picking.
+---
+#TOPIC: Agriculture
+#QUESTION: What are plant nutrients?
+#OPTION A: parts of plants that help us to grow
+#OPTION B: food for plants that helps them grow
+#OPTION C: a kind of insect that helps plants to grow
+#OPTION D: a type of soil that helps plants to grow
+#ANSWER: B
+#EXPLAIN: Plant nutrients feed plants and help them grow healthy and strong.
+---
+#TOPIC: Agriculture
+#QUESTION: Which of the following is a major nutrient needed by plants?
+#OPTION A: zinc
+#OPTION B: potassium
+#OPTION C: calcium
+#OPTION D: iron
+#ANSWER: B
+#EXPLAIN: Potassium helps plants stay healthy and resist tough weather conditions.
+---
+#TOPIC: Agriculture
+#QUESTION: What nutrient helps plants develop strong roots?
+#OPTION A: phosphorus
+#OPTION B: magnesium
+#OPTION C: calcium
+#OPTION D: sulphur
+#ANSWER: A
+#EXPLAIN: Phosphorus strengthens roots so plants can absorb water effectively.
+---
+#TOPIC: Agriculture
+#QUESTION: Which of these is a natural source of plant nutrients?
+#OPTION A: fertiliser
+#OPTION B: animal manure
+#OPTION C: wind
+#OPTION D: clouds
+#ANSWER: B
+#EXPLAIN: Animal manure enriches soil naturally with useful plant nutrients.
+---
+#TOPIC: Agriculture
+#QUESTION: What does potassium help plants do?
+#OPTION A: grow deep strong roots
+#OPTION B: make strong stems
+#OPTION C: stay healthy and fight diseases
+#OPTION D: take in sunlight
+#ANSWER: C
+#EXPLAIN: Potassium boosts plant health and protects them from disease attacks.
+---
+#TOPIC: Classification
+#QUESTION: Which is a characteristic of a vertebrate?
+#OPTION A: has no spine
+#OPTION B: has no skull
+#OPTION C: has a backbone
+#OPTION D: are all cold-blooded
+#ANSWER: C
+#EXPLAIN: Vertebrates have strong backbones supporting their bodies and movement.
+---
+#TOPIC: Classification
+#QUESTION: Mammals are _________.
+#OPTION A: cold-blooded
+#OPTION B: warm-blooded
+#OPTION C: cool-blooded
+#OPTION D: water-blooded
+#ANSWER: B
+#EXPLAIN: Mammals maintain warm body temperatures regardless of the weather.
+---
+#TOPIC: Classification
+#QUESTION: Fish breathe using _________.
+#OPTION A: lungs
+#OPTION B: gills
+#OPTION C: nose
+#OPTION D: throat
+#ANSWER: B
+#EXPLAIN: Gills absorb oxygen from water allowing fish to breathe underwater.
+---
+#TOPIC: Classification
+#QUESTION: Which of the following is cold-blooded?
+#OPTION A: cows
+#OPTION B: dog
+#OPTION C: cats
+#OPTION D: fish
+#ANSWER: D
+#EXPLAIN: Cold-blooded animals like fish change temperature with their environment.
+---
+#TOPIC: Classification
+#QUESTION: All are invertebrates except _________.
+#OPTION A: worms
+#OPTION B: snails
+#OPTION C: elephant
+#OPTION D: scorpions
+#ANSWER: C
+#EXPLAIN: Elephants have strong backbones, making them vertebrate animals.
+---
+#TOPIC: Soil
+#QUESTION: Soil components make the soil _________.
+#OPTION A: unhealthy
+#OPTION B: grow
+#OPTION C: healthy
+#OPTION D: wet
+#ANSWER: C
+#EXPLAIN: Good soil components help plants grow strong and healthy.
+---
+#TOPIC: Soil
+#QUESTION: The living parts of the soil are all the following except _________.
+#OPTION A: organic matter
+#OPTION B: air
+#OPTION C: water
+#OPTION D: loam
+#ANSWER: D
+#EXPLAIN: Loam is soil type, not a living part like organisms or matter.
+---
+#TOPIC: Soil
+#QUESTION: Which of the following is the largest part of the soil?
+#OPTION A: organic matter
+#OPTION B: air
+#OPTION C: water
+#OPTION D: mineral matter
+#ANSWER: D
+#EXPLAIN: Mineral matter forms most of the soil and supports plant growth.
+---
+#TOPIC: Soil
+#QUESTION: Plants get nutrients from _________.
+#OPTION A: organic matter
+#OPTION B: air
+#OPTION C: water
+#OPTION D: food
+#ANSWER: A
+#EXPLAIN: Organic matter breaks down to release nutrients plants can absorb.
+---
+#TOPIC: Soil
+#QUESTION: Which is the smallest part of the soil?
+#OPTION A: organic matter
+#OPTION B: water
+#OPTION C: mineral matter
+#OPTION D: air
+#ANSWER: D
+#EXPLAIN: Air occupies tiny spaces between soil particles helping roots breathe.
+---
+#TOPIC: Soil
+#QUESTION: Which one is a soil organism?
+#OPTION A: mite
+#OPTION B: rat
+#OPTION C: crow
+#OPTION D: rabbit
+#ANSWER: A
+#EXPLAIN: Mites live in soil and help break down organic material.
+---
+#TOPIC: Soil
+#QUESTION: ________ is a large soil animal.
+#OPTION A: an earthworm
+#OPTION B: a fungus
+#OPTION C: a bacteria
+#OPTION D: a nematode
+#ANSWER: A
+#EXPLAIN: Earthworms improve soil by loosening it and adding nutrients.
+---
+#TOPIC: Soil
+#QUESTION: How do plants benefit from soil?
+#OPTION A: soil provides food for animals
+#OPTION B: soil holds water and nutrients for plants
+#OPTION C: soil makes plants grow taller
+#OPTION D: soil absorbs sunlight
+#ANSWER: B
+#EXPLAIN: Soil supplies water and minerals necessary for plant survival.
+---
+#TOPIC: Soil
+#QUESTION: What do soil organisms break down?
+#OPTION A: organic matter
+#OPTION B: air
+#OPTION C: mineral matter
+#OPTION D: water
+#ANSWER: A
+#EXPLAIN: Organisms decompose organic matter turning it into plant nutrients.
+---
+#TOPIC: Soil
+#QUESTION: What is one important thing that earthworms do?
+#OPTION A: they eat plants
+#OPTION B: they dig deep into the soil
+#OPTION C: they make soil sticky
+#OPTION D: they eat soil organisms
+#ANSWER: B
+#EXPLAIN: Earthworms dig tunnels that allow water and air to enter the soil.
+---
+#TOPIC: Soil Erosion
+#QUESTION: The following are agents of soil erosion except _________.
+#OPTION A: wind
+#OPTION B: gravity
+#OPTION C: water
+#OPTION D: plants
+#ANSWER: D
+#EXPLAIN: Plants protect soil by holding it together with their roots.
+---
+#TOPIC: Soil Conservation
+#QUESTION: Reforestation is _________.
+#OPTION A: planting trees to replace ones that were cut down
+#OPTION B: opening soil with grass and crops
+#OPTION C: planting trees in an area that did not have trees
+#OPTION D: planting trees in an area that had crops
+#ANSWER: A
+#EXPLAIN: Reforestation restores forests by replacing trees that were removed.
+---
+#TOPIC: Soil Conservation
+#QUESTION: _________ can be used to cover the soil.
+#OPTION A: crops
+#OPTION B: animals
+#OPTION C: organisms
+#OPTION D: tree shade
+#ANSWER: A
+#EXPLAIN: Crops shield the soil from erosion by wind and rain.
+---
+#TOPIC: Soil Conservation
+#QUESTION: How does mulching help stop soil erosion?
+#OPTION A: by making the soil heavier
+#OPTION B: by protecting the soil from heavy rain and wind
+#OPTION C: by drying the soil
+#OPTION D: by washing the soil away
+#ANSWER: B
+#EXPLAIN: Mulch blocks strong rainfall and prevents soil from being washed away.
+---
+#TOPIC: Weather
+#QUESTION: Which weather element is measured by a rain gauge?
+#OPTION A: wind
+#OPTION B: cloud cover
+#OPTION C: humidity
+#OPTION D: rainfall
+#ANSWER: D
+#EXPLAIN: Rain gauges collect falling rain to measure rainfall amounts.
+---
+#TOPIC: Weather
+#QUESTION: A hygrometer is used to measure _________.
+#OPTION A: wind
+#OPTION B: cloud cover
+#OPTION C: humidity
+#OPTION D: temperature
+#ANSWER: C
+#EXPLAIN: Hygrometers measure moisture in the air to show humidity levels.
+---
+#TOPIC: Weather
+#QUESTION: Rainfall is measured in _________.
+#OPTION A: litres
+#OPTION B: °C
+#OPTION C: mm
+#OPTION D: metres
+#ANSWER: C
+#EXPLAIN: Rainfall amounts are recorded in millimetres to show depth of rain.
+---
+#TOPIC: Weather
+#QUESTION: Which weather instrument collects water?
+#OPTION A: wind vane
+#OPTION B: rain gauge
+#OPTION C: hygrometer
+#OPTION D: thermometer
+#ANSWER: B
+#EXPLAIN: Rain gauges gather rainwater to help measure rainfall amounts accurately.
+---
+#TOPIC: Weather
+#QUESTION: What is measured by a cup anemometer?
+#OPTION A: rainfall
+#OPTION B: temperature
+#OPTION C: humidity
+#OPTION D: wind speed
+#ANSWER: D
+#EXPLAIN: Anemometers spin faster when wind is blowing strongly.
+---
+#TOPIC: Water Cycle
+#QUESTION: When water freezes, it turns into _________.
+#OPTION A: liquid
+#OPTION B: gas
+#OPTION C: vapour
+#OPTION D: ice
+#ANSWER: D
+#EXPLAIN: Freezing turns water into solid ice when temperatures become very cold.
+---
+#TOPIC: Water Cycle
+#QUESTION: The process in which liquid water changes to gas is called _________.
+#OPTION A: condensation
+#OPTION B: evaporation
+#OPTION C: precipitation
+#OPTION D: aggregation
+#ANSWER: B
+#EXPLAIN: Evaporation happens when heat turns water on surfaces into vapour.
+---
+#TOPIC: Water Cycle
+#QUESTION: In the water cycle, water is found in _________ states.
+#OPTION A: two
+#OPTION B: three
+#OPTION C: four
+#OPTION D: five
+#ANSWER: B
+#EXPLAIN: Water exists as solid ice, liquid water and gas vapour naturally.
+---
+#TOPIC: Water Cycle
+#QUESTION: The process that returns water to the earth as rain is called _________.
+#OPTION A: condensation
+#OPTION B: evaporation
+#OPTION C: precipitation
+#OPTION D: transpiration
+#ANSWER: C
+#EXPLAIN: Precipitation releases water from clouds as rain, hail or snow.
+---
+#TOPIC: Water Cycle
+#QUESTION: Which statement shows the link between evaporation and transpiration?
+#OPTION A: both involve plants
+#OPTION B: both involve water changing to vapour
+#OPTION C: both involve rain
+#OPTION D: both involve cooling air
+#ANSWER: B
+#EXPLAIN: Both processes turn water into vapour through heat from the sun.
+---
+#TOPIC: Water Pollution
+#QUESTION: What is water pollution?
+#OPTION A: making water cleaner
+#OPTION B: making water dirty
+#OPTION C: water moving in rivers
+#OPTION D: water falling as rain
+#ANSWER: B
+#EXPLAIN: Water pollution happens when harmful substances mix with water sources.
+---
+#TOPIC: Water Pollution
+#QUESTION: What is one common cause of water pollution?
+#OPTION A: planting flowers
+#OPTION B: throwing rubbish in rivers
+#OPTION C: drinking clean water
+#OPTION D: swimming in lakes
+#ANSWER: B
+#EXPLAIN: Rubbish in rivers contaminates water and harms animals living there.
+---
+#TOPIC: Water Pollution
+#QUESTION: What is the effect of water pollution on fish?
+#OPTION A: they swim faster
+#OPTION B: they have more babies
+#OPTION C: they get sick or die
+#OPTION D: they change colours
+#ANSWER: C
+#EXPLAIN: Polluted water makes fish weak, sick and unable to survive long.
+---
+#TOPIC: Water Treatment
+#QUESTION: Which of these is a way to treat water?
+#OPTION A: filtration
+#OPTION B: evaporation
+#OPTION C: transpiration
+#OPTION D: condensation
+#ANSWER: A
+#EXPLAIN: Filtration removes dirt and germs through fine filtering materials.
+---
+#TOPIC: Water Pollution
+#QUESTION: What happens if we pour chemicals down the drain?
+#OPTION A: they help the water
+#OPTION B: they can pollute the water
+#OPTION C: they make the water taste better
+#OPTION D: they have no effect
+#ANSWER: B
+#EXPLAIN: Chemicals enter rivers and pollute water used by people and animals.
+---
+#TOPIC: Waterborne Diseases
+#QUESTION: What is a waterborne disease?
+#OPTION A: a disease spread by air
+#OPTION B: a disease caused by drinking and using contaminated water
+#OPTION C: a disease that only affects animals
+#OPTION D: a disease that is always deadly
+#ANSWER: B
+#EXPLAIN: Waterborne diseases spread when people drink unsafe or dirty water.
+---
+#TOPIC: Waterborne Diseases
+#QUESTION: Which of the following is a waterborne disease?
+#OPTION A: chickenpox
+#OPTION B: cholera
+#OPTION C: cold
+#OPTION D: mumps
+#ANSWER: B
+#EXPLAIN: Cholera spreads quickly when people drink contaminated water.
+---
+#TOPIC: Waterborne Diseases
+#QUESTION: Waterborne diseases are spread through _________.
+#OPTION A: air
+#OPTION B: eating fruits
+#OPTION C: water
+#OPTION D: touching clean surfaces
+#ANSWER: C
+#EXPLAIN: Dirty water carries germs that can infect people who drink it.
+---
+#TOPIC: Waterborne Diseases
+#QUESTION: What is a common symptom of cholera?
+#OPTION A: sneezing
+#OPTION B: stomach cramps
+#OPTION C: fever
+#OPTION D: coughing
+#ANSWER: B
+#EXPLAIN: Cholera causes stomach pain because germs irritate the intestines.
+---
+#TOPIC: Waterborne Diseases
+#QUESTION: Which is one way of preventing waterborne diseases?
+#OPTION A: drinking unboiled water
+#OPTION B: washing hands with soap
+#OPTION C: ignoring water quality
+#OPTION D: swimming in polluted water
+#ANSWER: B
+#EXPLAIN: Clean hands prevent germs from entering food and drinking water.
+---
+#TOPIC: Land Use
+#QUESTION: What is land use?
+#OPTION A: how people use land
+#OPTION B: cutting down trees
+#OPTION C: making the land
+#OPTION D: planting trees
+#ANSWER: A
+#EXPLAIN: Land use describes different ways humans use land for activities.
+---
+#TOPIC: Land Use
+#QUESTION: Which one of these is not a land use?
+#OPTION A: recreation
+#OPTION B: agriculture
+#OPTION C: mining
+#OPTION D: minerals
+#ANSWER: D
+#EXPLAIN: Minerals are natural resources, not a way people use land.
+---
+#TOPIC: Land Use
+#QUESTION: What factor should you consider when siting a rural settlement?
+#OPTION A: trees
+#OPTION B: mines
+#OPTION C: water
+#OPTION D: pollution
+#ANSWER: C
+#EXPLAIN: Settlements need water nearby for drinking, farming and daily use.
+---
+#TOPIC: Land Use
+#QUESTION: Deforestation is the _________.
+#OPTION A: growing of trees
+#OPTION B: planting of trees
+#OPTION C: cutting down of trees
+#OPTION D: keeping of many animals
+#ANSWER: C
+#EXPLAIN: Cutting many trees destroys forests and harms the environment.
+---
+#TOPIC: Land Use
+#QUESTION: What do wetlands prevent?
+#OPTION A: drought
+#OPTION B: heat wave
+#OPTION C: flooding
+#OPTION D: temperature
+#ANSWER: C
+#EXPLAIN: Wetlands soak up extra water, stopping floods in nearby areas.
+---
+#TOPIC: Land Use
+#QUESTION: What must be done first when you want to use land property?
+#OPTION A: build
+#OPTION B: sell
+#OPTION C: plan
+#OPTION D: give it away
+#ANSWER: C
+#EXPLAIN: Planning helps people use land wisely and avoid future problems.
+---
+#TOPIC: Land Use
+#QUESTION: How can siltation cause rivers to dry up?
+#OPTION A: it makes the river deeper and faster
+#OPTION B: it adds clean water to the river
+#OPTION C: it fills the river with soil, making it shallow
+#OPTION D: it makes fish swim away
+#ANSWER: C
+#EXPLAIN: Soil buildup blocks water flow, reducing river depth and drying it.
+---
+#TOPIC: Land Use
+#QUESTION: Agroforestry is a way of _________ land.
+#OPTION A: destroying
+#OPTION B: conserving
+#OPTION C: degrading
+#OPTION D: reducing
+#ANSWER: B
+#EXPLAIN: Agroforestry protects land by growing trees together with crops.
+---
+#TOPIC: Land Pollution
+#QUESTION: _________ contributes to land pollution.
+#OPTION A: toxic chemicals
+#OPTION B: aquatic life
+#OPTION C: food chain
+#OPTION D: environment
+#ANSWER: A
+#EXPLAIN: Toxic chemicals harm soil and make land unsafe for crops.
+---
+#TOPIC: Land Pollution
+#QUESTION: The following are examples of improper land use except _________.
+#OPTION A: deforestation
+#OPTION B: overgrazing
+#OPTION C: afforestation
+#OPTION D: raw sewage
+#ANSWER: C
+#EXPLAIN: Afforestation improves land because it adds more trees to an area.
+---
+#TOPIC: Resources
+#QUESTION: Man-made resources are made by _________.
+#OPTION A: machinery
+#OPTION B: people
+#OPTION C: resources
+#OPTION D: economy
+#ANSWER: B
+#EXPLAIN: People create man-made resources like cars, roads and buildings.
+---
+#TOPIC: Resources
+#QUESTION: Man-made resources are made from _________ resources.
+#OPTION A: available
+#OPTION B: many
+#OPTION C: natural
+#OPTION D: physical
+#ANSWER: C
+#EXPLAIN: Natural resources supply materials used to create man-made items.
+---
+#TOPIC: Resources
+#QUESTION: Which one is not a man-made resource?
+#OPTION A: road
+#OPTION B: water
+#OPTION C: car
+#OPTION D: electricity
+#ANSWER: B
+#EXPLAIN: Water is a natural resource found in rivers and lakes.
+---
+#TOPIC: Resources
+#QUESTION: How do man-made resources make life easier?
+#OPTION A: they can change the weather
+#OPTION B: they make work easier
+#OPTION C: they make animals stronger
+#OPTION D: they grow naturally without human help
+#ANSWER: B
+#EXPLAIN: Man-made tools reduce effort and allow tasks to be done faster.
+---
+#TOPIC: Resources
+#QUESTION: Which of the following is a man-made resource for communication?
+#OPTION A: story
+#OPTION B: telephone
+#OPTION C: dam
+#OPTION D: glass
+#ANSWER: B
+#EXPLAIN: Telephones help people communicate quickly over long distances.
+---
+#TOPIC: Weather
+#QUESTION: Temperature is measured in _________.
+#OPTION A: °C
+#OPTION B: cm
+#OPTION C: m
+#OPTION D: km
+#ANSWER: A
+#EXPLAIN: Degrees Celsius show how hot or cold the air is.
+---
+#TOPIC: Weather
+#QUESTION: A wind vane measures _________.
+#OPTION A: pressure
+#OPTION B: wind direction
+#OPTION C: cloud cover
+#OPTION D: rainfall
+#ANSWER: B
+#EXPLAIN: Wind vanes point in the direction the wind is blowing from.
+---
+#TOPIC: First Aid
+#QUESTION: First aid is important because it _________.
+#OPTION A: cooks food
+#OPTION B: saves lives
+#OPTION C: grows plants
+#OPTION D: washes clothes
+#ANSWER: B
+#EXPLAIN: First aid helps injured people before they reach the hospital.
+---
+#TOPIC: Soil
+#QUESTION: Animals that live in soil are called _________.
+#OPTION A: soil organisms
+#OPTION B: rats
+#OPTION C: frogs
+#OPTION D: rabbits
+#ANSWER: A
+#EXPLAIN: Soil organisms live underground and help break down organic materials.
+---
+#TOPIC: Soil
+#QUESTION: Which of the following is good organic matter?
+#OPTION A: broken bottle
+#OPTION B: leaf litter
+#OPTION C: plastic
+#OPTION D: iron
+#ANSWER: B
+#EXPLAIN: Leaf litter decomposes and adds nutrients to the soil naturally.
+---
+#TOPIC: Soil Erosion
+#QUESTION: The main agent of soil erosion on bare land is _________.
+#OPTION A: wind
+#OPTION B: water
+#OPTION C: gravity
+#OPTION D: deforestation
+#ANSWER: B
+#EXPLAIN: Heavy water flow washes away soil when land is left uncovered.
+---
+#TOPIC: Soil Degradation
+#QUESTION: Which human activity leads to soil degradation?
+#OPTION A: reafforestation
+#OPTION B: deforestation
+#OPTION C: mining
+#OPTION D: mulching
+#ANSWER: B
+#EXPLAIN: Deforestation removes tree roots that protect soil from erosion.
+---
+#TOPIC: Water
+#QUESTION: The most common state of water on earth is _________.
+#OPTION A: ice
+#OPTION B: solid
+#OPTION C: gas
+#OPTION D: liquid
+#ANSWER: D
+#EXPLAIN: Most water on Earth is found as liquid in rivers and oceans.
+---
+
+#TOPIC: Farm Machinery
+#QUESTION: Which of the following is true about farm equipment and machinery?
+#OPTION A: They help to do manual work.
+#OPTION B: They make work slower.
+#OPTION C: They reduce labour costs.
+#OPTION D: They are not needed on a modernized farm.
+#ANSWER: C
+#EXPLAIN: Modern machines save farmers money by reducing physical labour costs.
+---
+#TOPIC: Farm Machinery
+#QUESTION: Which farm equipment is pulled or drawn by animals?
+#OPTION A: Planter
+#OPTION B: Harrow
+#OPTION C: Ridger
+#OPTION D: Tractor
+#ANSWER: C
+#EXPLAIN: A ridger is simple equipment that animals can easily pull.
+---
+#TOPIC: Farm Machinery
+#QUESTION: Farmers maintain soil in proper tilth using which equipment?
+#OPTION A: Plough
+#OPTION B: Cultivator
+#OPTION C: Harrow
+#OPTION D: Sprayer
+#ANSWER: B
+#EXPLAIN: A cultivator loosens soil gently to prepare healthy planting conditions.
+---
+#TOPIC: Farm Machinery
+#QUESTION: Which method does not show the importance of farm machinery?
+#OPTION A: Reduces drudgery
+#OPTION B: Increases production
+#OPTION C: Helps farmers use time efficiently
+#OPTION D: Can be used to manually do tasks better
+#ANSWER: D
+#EXPLAIN: Manual improvements are unrelated to machinery benefits like speed and efficiency.
+---
+#TOPIC: Farm Machinery
+#QUESTION: What is an advantage of using farm equipment?
+#OPTION A: Helps increase crop yield
+#OPTION B: Leads to wastage of resources
+#OPTION C: Makes farming more difficult
+#OPTION D: Allows use of hand tools more
+#ANSWER: A
+#EXPLAIN: Machines help farmers plant and harvest faster, increasing total production.
+---
+#TOPIC: Farm Machinery
+#QUESTION: ________ is used to control weeds and aerate soil.
+#OPTION A: Mower
+#OPTION B: Cultivator
+#OPTION C: Harrow
+#OPTION D: Sprayer
+#ANSWER: B
+#EXPLAIN: Cultivators break soil and remove weeds to help crops grow well.
+---
+#TOPIC: Farm Maintenance
+#QUESTION: Moving parts of farm equipment must be ________.
+#OPTION A: Damaged
+#OPTION B: Lubricated
+#OPTION C: Trained
+#OPTION D: Ventilated
+#ANSWER: B
+#EXPLAIN: Lubricating parts reduces friction and prevents machines from wearing quickly.
+---
+#TOPIC: Farm Maintenance
+#QUESTION: What must be done to worn-out machine parts?
+#OPTION A: Painted
+#OPTION B: Labelled
+#OPTION C: Replaced
+#OPTION D: Organized
+#ANSWER: C
+#EXPLAIN: Replacing worn parts keeps farm machines working safely and effectively.
+---
+#TOPIC: Farm Maintenance
+#QUESTION: Which does NOT show the importance of maintaining machinery?
+#OPTION A: Equipment works efficiently
+#OPTION B: Tasks completed faster
+#OPTION C: Produces high-quality crops
+#OPTION D: Reduces machine lifespan
+#ANSWER: D
+#EXPLAIN: Poor maintenance shortens machine life, opposite of proper care benefits.
+---
+#TOPIC: Farm Maintenance
+#QUESTION: ________ are plant matter left after harvesting.
+#OPTION A: Crop residue
+#OPTION B: Lubricants
+#OPTION C: Oils
+#OPTION D: Grease
+#ANSWER: A
+#EXPLAIN: Crop residue includes stalks and leaves left behind after harvesting.
+---
+#TOPIC: Farm Maintenance
+#QUESTION: Regular checking of equipment ensures durability, ________ and safety.
+#OPTION A: Oil
+#OPTION B: Longer life span
+#OPTION C: Malfunction
+#OPTION D: Efficiency
+#ANSWER: B
+#EXPLAIN: Frequent checks help machines last longer and stay safe for use.
+---
+#TOPIC: Measurement
+#QUESTION: ________ is the distance between two points.
+#OPTION A: Length
+#OPTION B: Mass
+#OPTION C: Circumference
+#OPTION D: Matter
+#ANSWER: A
+#EXPLAIN: Length measures how far apart two points are from each other.
+---
+#TOPIC: Measurement
+#QUESTION: Which is a unit for measuring mass?
+#OPTION A: Millimetres
+#OPTION B: Centimetres
+#OPTION C: Kilograms
+#OPTION D: Metres
+#ANSWER: C
+#EXPLAIN: We measure how heavy things are using grams and kilograms.
+---
+#TOPIC: Measurement
+#QUESTION: Which instrument measures the distance around a circular object?
+#OPTION A: Ruler
+#OPTION B: Scale
+#OPTION C: Balance
+#OPTION D: Tape measure
+#ANSWER: D
+#EXPLAIN: A tape measure bends around curved shapes to measure circumference.
+---
+#TOPIC: Measurement
+#QUESTION: Mass is ________.
+#OPTION A: Distance between two points
+#OPTION B: Distance around a circular object
+#OPTION C: How long something is
+#OPTION D: Amount of matter in an object
+#ANSWER: D
+#EXPLAIN: Mass tells us how much material makes up an object.
+---
+#TOPIC: Measurement
+#QUESTION: Which is NOT a unit of mass?
+#OPTION A: Metres
+#OPTION B: Grammes
+#OPTION C: Kilogrammes
+#OPTION D: Tonnes
+#ANSWER: A
+#EXPLAIN: Metres measure length, not heaviness or quantity of matter.
+---
+#TOPIC: ICT Devices
+#QUESTION: Computers, tablets and laptops are examples of ________ devices.
+#OPTION A: Input
+#OPTION B: Output
+#OPTION C: Storage
+#OPTION D: Projector
+#ANSWER: C
+#EXPLAIN: These devices store files, programs and information for users.
+---
+#TOPIC: ICT Devices
+#QUESTION: Digital data in a computer is called ________.
+#OPTION A: Information
+#OPTION B: Data
+#OPTION C: Text
+#OPTION D: File
+#ANSWER: B
+#EXPLAIN: Data refers to raw facts saved inside computers before processing.
+---
+#TOPIC: ICT Devices
+#QUESTION: Which device stores information that can be accessed physically?
+#OPTION A: Projector
+#OPTION B: Printer
+#OPTION C: Speaker
+#OPTION D: Hard drive
+#ANSWER: D
+#EXPLAIN: Hard drives keep information safely even when computers switch off.
+---
+#TOPIC: ICT Devices
+#QUESTION: Which device displays information?
+#OPTION A: Flash drive
+#OPTION B: Monitor
+#OPTION C: Memory card
+#OPTION D: Printer
+#ANSWER: B
+#EXPLAIN: A monitor shows pictures, videos and text for the user to see.
+---
+#TOPIC: ICT Devices
+#QUESTION: How do storage devices help users do work easily?
+#OPTION A: Store information for future use
+#OPTION B: Display images
+#OPTION C: Make sound
+#OPTION D: Connect to the internet
+#ANSWER: A
+#EXPLAIN: Storage lets users keep important work for later reading or use.
+---
+#TOPIC: PowerPoint
+#QUESTION: Microsoft ________ is used to create presentations.
+#OPTION A: Word
+#OPTION B: Event
+#OPTION C: Excel
+#OPTION D: Access
+#ANSWER: A
+#EXPLAIN: PowerPoint presentations open inside Microsoft Word in this exercise book.
+---
+#TOPIC: PowerPoint
+#QUESTION: Which tab is used to add a new slide?
+#OPTION A: Home
+#OPTION B: Insert
+#OPTION C: Design
+#OPTION D: View
+#ANSWER: B
+#EXPLAIN: The Insert tab allows users to add different elements like slides.
+---
+#TOPIC: PowerPoint
+#QUESTION: The ________ tab is used to add a text box.
+#OPTION A: Home
+#OPTION B: Insert
+#OPTION C: File
+#OPTION D: Design
+#ANSWER: B
+#EXPLAIN: Textboxes are created from the Insert tab to add written content.
+---
+#TOPIC: PowerPoint
+#QUESTION: To change slide layout click the menu on the ________ tab.
+#OPTION A: Reset
+#OPTION B: Section
+#OPTION C: Layout
+#OPTION D: Insert
+#ANSWER: C
+#EXPLAIN: The layout menu helps rearrange content boxes on the slide.
+---
+#TOPIC: PowerPoint
+#QUESTION: The ________ tab menu allows you to see textbox options.
+#OPTION A: File
+#OPTION B: Home
+#OPTION C: Insert
+#OPTION D: Design
+#ANSWER: C
+#EXPLAIN: Textbox options appear under Insert because it adds new elements.
+---
+#TOPIC: ICT Careers
+#QUESTION: Which tool is used by people in ICT?
+#OPTION A: Pen
+#OPTION B: Ruler
+#OPTION C: Computer
+#OPTION D: Bicycle
+#ANSWER: C
+#EXPLAIN: ICT workers rely on computers for coding, design and communication.
+---
+#TOPIC: ICT Careers
+#QUESTION: What is the role of a graphic designer?
+#OPTION A: Helps patients
+#OPTION B: Repairs roads
+#OPTION C: Creates visual designs
+#OPTION D: Teaches science
+#ANSWER: C
+#EXPLAIN: Graphic designers create posters, logos and attractive computer visuals.
+---
+#TOPIC: ICT Careers
+#QUESTION: Graphic designers do the following EXCEPT:
+#OPTION A: Design posters
+#OPTION B: Create adverts
+#OPTION C: Fix broken computers
+#OPTION D: Design social media content
+#ANSWER: C
+#EXPLAIN: Fixing computers is the work of technicians, not designers.
+---
+#TOPIC: ICT Careers
+#QUESTION: Which of the following is an ICT profession?
+#OPTION A: Pilot
+#OPTION B: Doctor
+#OPTION C: Computer science teacher
+#OPTION D: Bus driver
+#ANSWER: C
+#EXPLAIN: Computer science teachers teach coding, typing and computer knowledge.
+---
+#TOPIC: ICT Careers
+#QUESTION: Which ICT profession creates attractive visuals?
+#OPTION A: Graphic designer
+#OPTION B: Software engineer
+#OPTION C: Computer science teacher
+#OPTION D: Data analyst
+#ANSWER: A
+#EXPLAIN: Graphic designers use colour and images to make creative art pieces.
+---
+#TOPIC: Farm Tools
+#QUESTION: Which equipment is used to pull other farm equipment?
+#OPTION A: Sickle
+#OPTION B: Plough
+#OPTION C: Sprayer
+#OPTION D: Tractor
+#ANSWER: D
+#EXPLAIN: Tractors are strong vehicles designed to pull heavy farm equipment.
+---
+#TOPIC: Farm Tools
+#QUESTION: Which machine is used to spray chemicals?
+#OPTION A: Harrow
+#OPTION B: Plough
+#OPTION C: Sprayer
+#OPTION D: Fertiliser spreader
+#ANSWER: C
+#EXPLAIN: Sprayers help apply pesticides evenly on crops for protection.
+---
+#TOPIC: Farm Tools
+#QUESTION: Which of the following can dig holes?
+#OPTION A: Hoe
+#OPTION B: Pick
+#OPTION C: Spade
+#OPTION D: Rake
+#ANSWER: B
+#EXPLAIN: A pickaxe breaks hard soil quickly when digging deep holes.
+---
+#TOPIC: Farm Tools
+#QUESTION: A farmer uses ________ to apply fertilisers.
+#OPTION A: Harrow
+#OPTION B: Lubricants
+#OPTION C: Spreader
+#OPTION D: Grease
+#ANSWER: C
+#EXPLAIN: A spreader distributes fertiliser evenly over the field surface.
+---
+#TOPIC: Farm Tools
+#QUESTION: Loads that a wheelbarrow can carry are called ________.
+#OPTION A: Loads
+#OPTION B: Materials
+#OPTION C: Fertilisers
+#OPTION D: Implements
+#ANSWER: B
+#EXPLAIN: Materials like stones or compost are carried inside wheelbarrows.
+---
+#TOPIC: Farm Tools
+#QUESTION: Which is a lubricating chemical for equipment?
+#OPTION A: Oil
+#OPTION B: Fertiliser
+#OPTION C: Grease
+#OPTION D: Herbicide
+#ANSWER: A
+#EXPLAIN: Oil reduces friction so metal parts move smoothly.
+---
+#TOPIC: Measurement Tools
+#QUESTION: The measuring tool below is a ________.
+#OPTION A: Ruler
+#OPTION B: Balance
+#OPTION C: Tape measure
+#OPTION D: Measuring wheel
+#ANSWER: D
+#EXPLAIN: Measuring wheels roll along ground to measure long distances easily.
+---
+#TOPIC: Farm Assessment
+#QUESTION: What should be done after using farm equipment?
+#OPTION A: Leave it outside
+#OPTION B: Clean and store it properly
+#OPTION C: Paint it
+#OPTION D: Throw it away
+#ANSWER: B
+#EXPLAIN: Cleaning equipment prevents rust and keeps tools safe for reuse.
+---
+#TOPIC: Farm Assessment
+#QUESTION: What is crop residue?
+#OPTION A: Leftover seeds
+#OPTION B: Plant material left after harvesting
+#OPTION C: Rotten crops
+#OPTION D: Animal waste
+#ANSWER: B
+#EXPLAIN: Crop residue includes stalks and leaves left after harvesting crops.
+---
+#TOPIC: Farm Assessment
+#QUESTION: Where should farm equipment be stored?
+#OPTION A: In the field
+#OPTION B: In a dry, well-ventilated shed
+#OPTION C: Under a tree
+#OPTION D: In a plastic bag
+#ANSWER: B
+#EXPLAIN: Dry sheds protect metal parts from rusting and weather damage.
+---
+#TOPIC: Farm Assessment
+#QUESTION: What is one benefit of maintaining equipment?
+#OPTION A: It breaks faster
+#OPTION B: It becomes heavier
+#OPTION C: It lasts longer
+#OPTION D: It uses more fuel
+#ANSWER: C
+#EXPLAIN: Well-maintained machines operate longer without frequent breakdowns.
+---
+#TOPIC: Farm Assessment
+#QUESTION: Name the measuring instrument shown.
+#OPTION A: Ruler
+#OPTION B: Measuring wheel
+#OPTION C: Balance
+#OPTION D: Thermometer
+#ANSWER: B
+#EXPLAIN: The picture shows a wheel used to measure outdoor distances.
+---
+#TOPIC: Farm Assessment
+#QUESTION: What is mass?
+#OPTION A: The length of an object
+#OPTION B: The amount of matter in an object
+#OPTION C: The width of an object
+#OPTION D: The height of an object
+#ANSWER: B
+#EXPLAIN: Mass describes how much substance an object contains.
+---
+#TOPIC: Farm Assessment
+#QUESTION: Which tool measures mass?
+#OPTION A: Ruler
+#OPTION B: Tape measure
+#OPTION C: Scale
+#OPTION D: Thermometer
+#ANSWER: C
+#EXPLAIN: A scale helps weigh objects to find their mass.
+---
+#TOPIC: Farm Assessment
+#QUESTION: Which unit is used to measure mass?
+#OPTION A: Metres
+#OPTION B: Kilograms
+#OPTION C: Litres
+#OPTION D: Degrees
+#ANSWER: B
+#EXPLAIN: Kilograms and grams tell us how heavy something is.
+---
+#TOPIC: ICT Devices
+#QUESTION: Which one is an entertainment device?
+#OPTION A: Laptop
+#OPTION B: A toy
+#OPTION C: A book
+#OPTION D: A pencil
+#ANSWER: A
+#EXPLAIN: Laptops can play music, movies and educational games.
+---
+#TOPIC: ICT Devices
+#QUESTION: Which of the following is a storage device?
+#OPTION A: Monitor
+#OPTION B: Flash drive
+#OPTION C: Keyboard
+#OPTION D: Mouse
+#ANSWER: B
+#EXPLAIN: A flash drive keeps files safe and allows easy transport.
+---
+#TOPIC: ICT Devices
+#QUESTION: What is an input device?
+#OPTION A: Stores data
+#OPTION B: Shows information
+#OPTION C: Used to enter data
+#OPTION D: Prints documents
+#ANSWER: C
+#EXPLAIN: Input devices let users type or click information into computers.
+---
+#TOPIC: ICT Devices
+#QUESTION: Which is an output device?
+#OPTION A: Keyboard
+#OPTION B: Monitor
+#OPTION C: Flash drive
+#OPTION D: Scanner
+#ANSWER: B
+#EXPLAIN: Output devices show final information processed by the computer.
+---
+#TOPIC: Energy
+#QUESTION: Which is an example of heat energy?
+#OPTION A: Flashlight
+#OPTION B: Fire
+#OPTION C: Sound energy
+#OPTION D: Heat energy
+#ANSWER: B
+#EXPLAIN: Fire produces heat that warms objects around it.
+---
+#TOPIC: Energy
+#QUESTION: What energy helps people and animals see?
+#OPTION A: Sound energy
+#OPTION B: Drum energy
+#OPTION C: Light energy
+#OPTION D: Kinetic energy
+#ANSWER: C
+#EXPLAIN: Light energy allows eyes to see things clearly.
+---
+#TOPIC: Energy
+#QUESTION: Which object shows kinetic energy?
+#OPTION A: Ball at top of slide
+#OPTION B: Runner in motion
+#OPTION C: Bird resting
+#OPTION D: Stretched rubber band
+#ANSWER: B
+#EXPLAIN: Moving runners have kinetic energy because they are in motion.
+---
+#TOPIC: Energy
+#QUESTION: What causes sound energy?
+#OPTION A: Bell ringing
+#OPTION B: Moving air
+#OPTION C: Vibration
+#OPTION D: Sunlight
+#ANSWER: C
+#EXPLAIN: Vibrations create waves that travel to our ears as sound.
+---
+#TOPIC: Energy
+#QUESTION: Which shows potential energy?
+#OPTION A: Bell ringing
+#OPTION B: Light bulb
+#OPTION C: Person jumping
+#OPTION D: Stretched rubber band
+#ANSWER: D
+#EXPLAIN: A stretched band stores energy until it is released.
+---
+#TOPIC: Fuels
+#QUESTION: _________ is material that burns to produce heat.
+#OPTION A: Oxygen
+#OPTION B: Heat
+#OPTION C: Fuel
+#OPTION D: Fire
+#ANSWER: C
+#EXPLAIN: Fuels burn to release heat used for cooking and warming.
+---
+#TOPIC: Fuels
+#QUESTION: Why should fuel be used in a well-ventilated area?
+#OPTION A: To save fuel
+#OPTION B: To reduce noise
+#OPTION C: Avoid smoke and harmful fumes
+#OPTION D: Keep it warm
+#ANSWER: C
+#EXPLAIN: Good airflow prevents harmful smoke from building up indoors.
+---
+#TOPIC: Fuels
+#QUESTION: Which is a fuel hazard?
+#OPTION A: Clean air
+#OPTION B: Playing outside
+#OPTION C: Fuel leak
+#OPTION D: Fresh water
+#ANSWER: C
+#EXPLAIN: Leaking fuel can easily cause fires or explosions.
+---
+#TOPIC: Fuels
+#QUESTION: What can be used to put out a fire?
+#OPTION A: Food or water
+#OPTION B: Blanket or bucket
+#OPTION C: Extinguisher, sand or water
+#OPTION D: Torch or lighter
+#ANSWER: C
+#EXPLAIN: Fire extinguishers and sand remove heat and oxygen from flames.
+---
+#TOPIC: Fuels
+#QUESTION: What is the fire triangle made up of?
+#OPTION A: Heat, fuel and oxygen
+#OPTION B: Smoke, heat and light
+#OPTION C: Ash, charcoal and wood
+#OPTION D: Paper, heat and plastic
+#ANSWER: A
+#EXPLAIN: Fire needs heat, fuel and oxygen working together to keep burning.
+---
+#TOPIC: Fuels
+#QUESTION: Which one is NOT a flammable substance?
+#OPTION A: Petrol
+#OPTION B: Paraffin
+#OPTION C: Cooking oil
+#OPTION D: Water
+#ANSWER: D
+#EXPLAIN: Water does not burn because it cannot catch fire easily.
+---
+#TOPIC: Fuels
+#QUESTION: Which fuel is used for cooking in many homes?
+#OPTION A: Paraffin
+#OPTION B: Sand
+#OPTION C: Water
+#OPTION D: Soil
+#ANSWER: A
+#EXPLAIN: Paraffin is commonly used in small stoves to cook meals.
+---
+#TOPIC: Hazards
+#QUESTION: Which one is a man-made hazard?
+#OPTION A: Drought
+#OPTION B: Flood
+#OPTION C: Fire caused by negligence
+#OPTION D: Earthquake
+#ANSWER: C
+#EXPLAIN: People can cause fires when they ignore important safety rules.
+---
+#TOPIC: Hazards
+#QUESTION: Which is a natural hazard?
+#OPTION A: Oil spill
+#OPTION B: Veld fire
+#OPTION C: Cyclone
+#OPTION D: Chemical spill
+#ANSWER: C
+#EXPLAIN: Cyclones form naturally when strong rotating winds develop over the ocean.
+---
+#TOPIC: Hazards
+#QUESTION: Which hazard results from too much rain?
+#OPTION A: Heatwave
+#OPTION B: Floods
+#OPTION C: Drought
+#OPTION D: Famine
+#ANSWER: B
+#EXPLAIN: Floods occur when heavy rainfall makes rivers overflow onto land.
+---
+#TOPIC: Hazards
+#QUESTION: Which hazard results from lack of rain?
+#OPTION A: Flood
+#OPTION B: Drought
+#OPTION C: Earthquake
+#OPTION D: Hurricane
+#ANSWER: B
+#EXPLAIN: Drought happens when there is little or no rainfall for months.
+---
+#TOPIC: Disaster Mitigation
+#QUESTION: Which action helps reduce the effects of hazards?
+#OPTION A: Ignoring safety rules
+#OPTION B: Planting trees
+#OPTION C: Starting fires
+#OPTION D: Throwing rubbish anywhere
+#ANSWER: B
+#EXPLAIN: Trees reduce soil erosion and slow strong winds during storms.
+---
+#TOPIC: Disaster Mitigation
+#QUESTION: Which is a safety sign?
+#OPTION A: No entry
+#OPTION B: Welcome
+#OPTION C: Open 24 hours
+#OPTION D: Buy one get one free
+#ANSWER: A
+#EXPLAIN: Safety signs warn or guide people away from danger or accidents.
+---
+#TOPIC: Disaster Mitigation
+#QUESTION: What should people do when a disaster happens?
+#OPTION A: Panic loudly
+#OPTION B: Remain calm
+#OPTION C: Throw objects around
+#OPTION D: Run in all directions
+#ANSWER: B
+#EXPLAIN: Staying calm helps people think clearly during dangerous situations.
+---
+#TOPIC: Disaster Mitigation
+#QUESTION: What is the first thing to do during a fire?
+#OPTION A: Call for help
+#OPTION B: Hide in a cupboard
+#OPTION C: Collect clothes
+#OPTION D: Sleep
+#ANSWER: A
+#EXPLAIN: Calling for help allows adults or fire services to respond quickly.
+---
+#TOPIC: Emergency Responders
+#QUESTION: Who helps people during a fire?
+#OPTION A: Teachers
+#OPTION B: Firefighters
+#OPTION C: Gardeners
+#OPTION D: Chefs
+#ANSWER: B
+#EXPLAIN: Firefighters use special equipment to rescue people and stop fires safely.
+---
+#TOPIC: Emergency Responders
+#QUESTION: Which helper treats injured people?
+#OPTION A: Mechanic
+#OPTION B: Nurse
+#OPTION C: Librarian
+#OPTION D: Architect
+#ANSWER: B
+#EXPLAIN: Nurses provide medical care to people who are hurt or unwell.
+---
+#TOPIC: Emergency Responders
+#QUESTION: Which of these is an emergency service?
+#OPTION A: Bakery
+#OPTION B: Clinic
+#OPTION C: Cinema
+#OPTION D: Hardware store
+#ANSWER: B
+#EXPLAIN: Clinics help sick or injured people receive medical treatment quickly.
+---
+#TOPIC: Emergency Responders
+#QUESTION: Why do emergency workers wear uniforms?
+#OPTION A: To look fashionable
+#OPTION B: To be easily recognised
+#OPTION C: To play sports
+#OPTION D: For decoration
+#ANSWER: B
+#EXPLAIN: Uniforms help people identify helpers quickly during emergencies.
+---
+#TOPIC: Emotional Support
+#QUESTION: Which person provides emotional help after a disaster?
+#OPTION A: A singer
+#OPTION B: A counsellor
+#OPTION C: A dentist
+#OPTION D: A driver
+#ANSWER: B
+#EXPLAIN: Counsellors listen to people’s feelings and help them feel better.
+---
+#TOPIC: Emotional Support
+#QUESTION: What should you do when a friend is sad?
+#OPTION A: Ignore them
+#OPTION B: Comfort them kindly
+#OPTION C: Laugh at them
+#OPTION D: Tell others secrets
+#ANSWER: B
+#EXPLAIN: Comforting friends shows care and helps them feel supported emotionally.
+---
+#TOPIC: Emotional Support
+#QUESTION: Which action shows resilience?
+#OPTION A: Giving up easily
+#OPTION B: Trying again after failure
+#OPTION C: Blaming others
+#OPTION D: Refusing to work
+#ANSWER: B
+#EXPLAIN: Resilient people stay positive and try again after difficulties.
+---
+#TOPIC: Emotional Support
+#QUESTION: Why is sharing feelings important?
+#OPTION A: Makes problems worse
+#OPTION B: Helps others understand you
+#OPTION C: Wastes time
+#OPTION D: Confuses everyone
+#ANSWER: B
+#EXPLAIN: Sharing feelings helps trusted people give comfort and support.
+---
+#TOPIC: Emotional Support
+#QUESTION: Who gives psychological support during disasters?
+#OPTION A: Engineers
+#OPTION B: Psychologists
+#OPTION C: Cleaners
+#OPTION D: Musicians
+#ANSWER: B
+#EXPLAIN: Psychologists help people cope with stress and emotional pain.
+---
+#TOPIC: ICT Safety
+#QUESTION: What is cyberbullying?
+#OPTION A: Being kind online
+#OPTION B: Using technology to hurt others
+#OPTION C: Cleaning computers
+#OPTION D: Teaching ICT
+#ANSWER: B
+#EXPLAIN: Cyberbullying includes sending hurtful messages to someone using devices.
+---
+#TOPIC: ICT Safety
+#QUESTION: Which action keeps you safe online?
+#OPTION A: Sharing passwords
+#OPTION B: Posting private details
+#OPTION C: Being kind and responsible
+#OPTION D: Talking to strangers
+#ANSWER: C
+#EXPLAIN: Being responsible online protects you and others from harm.
+---
+#TOPIC: ICT Safety
+#QUESTION: Why should you not talk to strangers online?
+#OPTION A: They waste bundles
+#OPTION B: They may be dangerous
+#OPTION C: They are boring
+#OPTION D: They speak too much
+#ANSWER: B
+#EXPLAIN: Strangers online may pretend to be someone else to harm you.
+---
+#TOPIC: ICT Safety
+#QUESTION: Which is a strong password?
+#OPTION A: 1234
+#OPTION B: pet
+#OPTION C: sun2024!
+#OPTION D: abc
+#ANSWER: C
+#EXPLAIN: Strong passwords mix letters, numbers and symbols for better security.
+---
+#TOPIC: ICT Safety
+#QUESTION: What should you do if someone bullies you online?
+#OPTION A: Keep quiet
+#OPTION B: Fight back
+#OPTION C: Tell a trusted adult
+#OPTION D: Laugh about it
+#ANSWER: C
+#EXPLAIN: Trusted adults help stop cyberbullying and keep you safe online.
+---
+#TOPIC: ICT Messaging
+#QUESTION: Which app is used for sending messages?
+#OPTION A: Calculator
+#OPTION B: Paint
+#OPTION C: WhatsApp
+#OPTION D: Calendar
+#ANSWER: C
+#EXPLAIN: WhatsApp allows users to send messages, pictures and voice notes.
+---
+#TOPIC: ICT Messaging
+#QUESTION: Which symbol represents a message?
+#OPTION A: Heart
+#OPTION B: Envelope
+#OPTION C: Triangle
+#OPTION D: Star
+#ANSWER: B
+#EXPLAIN: Envelopes represent messages because letters were sent in them traditionally.
+---
+#TOPIC: ICT Messaging
+#QUESTION: Which is an example of an instant messaging app?
+#OPTION A: Instagram
+#OPTION B: Google
+#OPTION C: PowerPoint
+#OPTION D: Adobe Reader
+#ANSWER: A
+#EXPLAIN: Instagram allows people to send quick messages through its chat feature.
+---
+#TOPIC: ICT Messaging
+#QUESTION: Which icon represents a chat symbol?
+#OPTION A: Speech bubble
+#OPTION B: Car
+#OPTION C: Tree
+#OPTION D: Folder
+#ANSWER: A
+#EXPLAIN: Speech bubbles show talking or chatting happening in messages.
+---
+#TOPIC: ICT Messaging
+#QUESTION: Why do people use messaging apps?
+#OPTION A: To communicate quickly
+#OPTION B: To sleep longer
+#OPTION C: To cook food
+#OPTION D: To wash clothes
+#ANSWER: A
+#EXPLAIN: Messaging apps help people send and receive information instantly.
+---
+#TOPIC: Email
+#QUESTION: Emails are used to ________.
+#OPTION A: Bake food
+#OPTION B: Send electronic messages
+#OPTION C: Clean houses
+#OPTION D: Sing songs
+#ANSWER: B
+#EXPLAIN: Emails allow people to send written messages through the internet.
+---
+#TOPIC: Email
+#QUESTION: The @ symbol is found in ________.
+#OPTION A: Songs
+#OPTION B: Email addresses
+#OPTION C: Road signs
+#OPTION D: Storybooks
+#ANSWER: B
+#EXPLAIN: Every email address contains an @ separating username and domain.
+---
+#TOPIC: Email
+#QUESTION: Which is needed to send an email?
+#OPTION A: Pen
+#OPTION B: Computer or phone
+#OPTION C: Dustbin
+#OPTION D: Plate
+#ANSWER: B
+#EXPLAIN: Emails require a digital device connected to the internet.
+---
+#TOPIC: Email
+#QUESTION: Which is an advantage of email?
+#OPTION A: Takes a long time
+#OPTION B: Very slow
+#OPTION C: Sends messages quickly
+#OPTION D: Requires stamps
+#ANSWER: C
+#EXPLAIN: Emails travel instantly across the world, saving time and money.
+---
+#TOPIC: Email
+#QUESTION: Why should you avoid opening unknown emails?
+#OPTION A: They might contain viruses
+#OPTION B: They increase hunger
+#OPTION C: They clean the device
+#OPTION D: They teach dancing
+#ANSWER: A
+#EXPLAIN: Unknown emails may include harmful attachments that damage devices.
+---
+#TOPIC: Search Engines
+#QUESTION: Which is a search engine?
+#OPTION A: YouTube
+#OPTION B: Google
+#OPTION C: WhatsApp
+#OPTION D: TikTok
+#ANSWER: B
+#EXPLAIN: Google helps users find information online by typing keywords.
+---
+#TOPIC: Search Engines
+#QUESTION: What do people use search engines for?
+#OPTION A: Cooking
+#OPTION B: Finding information
+#OPTION C: Sleeping
+#OPTION D: Ironing
+#ANSWER: B
+#EXPLAIN: Search engines show useful results from many websites quickly.
+---
+#TOPIC: Search Engines
+#QUESTION: Which button helps you search?
+#OPTION A: Play
+#OPTION B: Download
+#OPTION C: Search icon
+#OPTION D: Pause
+#ANSWER: C
+#EXPLAIN: The search icon opens a box where you type what you need.
+---
+#TOPIC: Search Engines
+#QUESTION: Which word helps you search better?
+#OPTION A: Table
+#OPTION B: Meaning
+#OPTION C: Random letters
+#OPTION D: Blanks
+#ANSWER: B
+#EXPLAIN: Using meaningful words gives search engines clearer instructions.
+---
+#TOPIC: Search Engines
+#QUESTION: Why must searches be specific?
+#OPTION A: Saves time and gives better results
+#OPTION B: Makes work harder
+#OPTION C: Confuses the device
+#OPTION D: Breaks the internet
+#ANSWER: A
+#EXPLAIN: Clear searches show the information you need without wasting time.
+---
+#TOPIC: Robotics
+#QUESTION: Robots are ________ machines.
+#OPTION A: Living
+#OPTION B: Intelligent
+#OPTION C: Sleeping
+#OPTION D: Wooden
+#ANSWER: B
+#EXPLAIN: Robots are programmed to perform tasks intelligently and accurately.
+---
+#TOPIC: Robotics
+#QUESTION: Which body part helps robots move?
+#OPTION A: Sensors
+#OPTION B: Actuators
+#OPTION C: Screens
+#OPTION D: Wires
+#ANSWER: B
+#EXPLAIN: Actuators work like muscles, helping robots move their parts.
+---
+#TOPIC: Robotics
+#QUESTION: Which helps robots see, hear or feel?
+#OPTION A: Wheels
+#OPTION B: Sensors
+#OPTION C: Arms
+#OPTION D: Keys
+#ANSWER: B
+#EXPLAIN: Sensors collect information from surroundings for the robot to use.
+---
+#TOPIC: Robotics
+#QUESTION: Which person builds robots?
+#OPTION A: Farmer
+#OPTION B: Chef
+#OPTION C: Robotic engineer
+#OPTION D: Pilot
+#ANSWER: C
+#EXPLAIN: Robotic engineers design and build helpful robot machines.
+---
+#TOPIC: Robotics
+#QUESTION: Which robot helps clean floors?
+#OPTION A: Roomba
+#OPTION B: Aeroplane
+#OPTION C: Refrigerator
+#OPTION D: Tablet
+#ANSWER: A
+#EXPLAIN: Roomba robots move around rooms vacuuming dirt automatically.
+---
+#TOPIC: Artefacts
+#QUESTION: Artefacts are ________ objects.
+#OPTION A: Natural
+#OPTION B: Man-made
+#OPTION C: Seasonal
+#OPTION D: Magical
+#ANSWER: B
+#EXPLAIN: Artefacts are items made by people, not created by nature.
+---
+#TOPIC: Artefacts
+#QUESTION: Which is an artefact?
+#OPTION A: Stone
+#OPTION B: Clay pot
+#OPTION C: Tree
+#OPTION D: River
+#ANSWER: B
+#EXPLAIN: Clay pots are created by shaping and heating clay manually.
+---
+#TOPIC: Artefacts
+#QUESTION: Zimbabwean artefacts are mainly made from ________.
+#OPTION A: Plastic
+#OPTION B: Wood
+#OPTION C: Metal
+#OPTION D: Glass
+#ANSWER: B
+#EXPLAIN: Traditional Zimbabwean sculptors commonly use different types of wood.
+---
+#TOPIC: Artefacts
+#QUESTION: Why do people make artefacts?
+#OPTION A: For decoration and culture
+#OPTION B: To destroy forests
+#OPTION C: To waste time
+#OPTION D: For no reason
+#ANSWER: A
+#EXPLAIN: Artefacts preserve culture and decorate homes beautifully.
+---
+#TOPIC: Malware
+#QUESTION: What is malware?
+#OPTION A: A gardening tool
+#OPTION B: Harmful software
+#OPTION C: A musical instrument
+#OPTION D: A writing tool
+#ANSWER: B
+#EXPLAIN: Malware damages computers by deleting files or stealing information.
+---
+#TOPIC: Malware
+#QUESTION: Which malware spreads by making many copies of itself?
+#OPTION A: Worm
+#OPTION B: Virus
+#OPTION C: Trojan
+#OPTION D: Adware
+#ANSWER: A
+#EXPLAIN: Worms replicate automatically and spread across many computers quickly.
+---
+#TOPIC: Malware
+#QUESTION: Which malware tricks users by pretending to be useful?
+#OPTION A: Virus
+#OPTION B: Trojan
+#OPTION C: Worm
+#OPTION D: Rootkit
+#ANSWER: B
+#EXPLAIN: Trojans hide harmful actions behind fake helpful programs.
+---
+#TOPIC: Malware
+#QUESTION: How can you protect your device from malware?
+#OPTION A: Download anything
+#OPTION B: Install antivirus software
+#OPTION C: Share passwords
+#OPTION D: Click random links
+#ANSWER: B
+#EXPLAIN: Antivirus software scans for harmful programs and removes them safely.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What is the main source of energy for the Earth?
+#OPTION A: Firewood
+#OPTION B: Petrol
+#OPTION C: Sun
+#OPTION D: Wind
+#ANSWER: C
+#EXPLAIN: The sun provides most light and heat used by all living things.
+---
+#TOPIC: ICT Final Test
+#QUESTION: Which is a renewable source of energy?
+#OPTION A: Coal
+#OPTION B: Oil
+#OPTION C: Solar energy
+#OPTION D: Diesel
+#ANSWER: C
+#EXPLAIN: Solar energy comes from sunlight which never runs out naturally.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What is the fire triangle made up of?
+#OPTION A: Heat, fuel and oxygen
+#OPTION B: Trees, grass and wind
+#OPTION C: Firewood, spark and wind
+#OPTION D: Smoke, gas and dust
+#ANSWER: A
+#EXPLAIN: Without heat, fuel or oxygen, fire cannot continue burning strongly.
+---
+#TOPIC: ICT Final Test
+#QUESTION: Which is a safety rule when using fire?
+#OPTION A: Leave fire unattended
+#OPTION B: Keep water nearby
+#OPTION C: Play close to flames
+#OPTION D: Add fuel quickly
+#ANSWER: B
+#EXPLAIN: Water helps stop small fires before they become dangerous.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What is a fuel?
+#OPTION A: A type of plant
+#OPTION B: Substance that produces energy when burnt
+#OPTION C: A kind of metal
+#OPTION D: A farm tool
+#ANSWER: B
+#EXPLAIN: Fuels release heat energy that people use for cooking or warming.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What happens when fuel burns?
+#OPTION A: Produces energy
+#OPTION B: Creates cold air
+#OPTION C: Turns into ice
+#OPTION D: Makes strong winds
+#ANSWER: A
+#EXPLAIN: Burning fuel gives off heat energy used for daily activities.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What is a disaster?
+#OPTION A: Fun activity
+#OPTION B: Sudden harmful event
+#OPTION C: Sports match
+#OPTION D: School party
+#ANSWER: B
+#EXPLAIN: Disasters cause damage quickly and affect people’s safety or homes.
+---
+#TOPIC: ICT Final Test
+#QUESTION: Which of these is a natural disaster?
+#OPTION A: Car accident
+#OPTION B: Pollution
+#OPTION C: Flood
+#OPTION D: Electricity cut
+#ANSWER: C
+#EXPLAIN: Floods happen naturally when too much water covers land areas.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What should you do during a fire drill?
+#OPTION A: Panic loudly
+#OPTION B: Follow instructions
+#OPTION C: Run away quickly
+#OPTION D: Hide behind desks
+#ANSWER: B
+#EXPLAIN: Following teacher instructions keeps everyone safe during emergencies.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What is the purpose of a first aid kit?
+#OPTION A: To sweep floors
+#OPTION B: To help in emergencies
+#OPTION C: To decorate walls
+#OPTION D: To play games
+#ANSWER: B
+#EXPLAIN: First aid kits contain supplies that treat small injuries quickly.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What does evacuate mean?
+#OPTION A: Stay indoors
+#OPTION B: Leave a place for safety
+#OPTION C: Sleep early
+#OPTION D: Run without direction
+#ANSWER: B
+#EXPLAIN: Evacuating means moving to a safer area away from danger.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What is a hazard?
+#OPTION A: Something safe
+#OPTION B: A danger or risk
+#OPTION C: A type of food
+#OPTION D: A small tool
+#ANSWER: B
+#EXPLAIN: A hazard is anything that might cause harm to people.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What is resilience?
+#OPTION A: Staying sad
+#OPTION B: Being strong after problems
+#OPTION C: Refusing to work
+#OPTION D: Blaming others
+#ANSWER: B
+#EXPLAIN: Resilient people recover quickly after difficult or scary experiences.
+---
+#TOPIC: ICT Final Test
+#QUESTION: Name the hazard shown in the picture.
+#OPTION A: Flood
+#OPTION B: Fire
+#OPTION C: Heatwave
+#OPTION D: Earthquake
+#ANSWER: A
+#EXPLAIN: The image shows water covering land, which is a flood.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What should you do if there is a fire?
+#OPTION A: Sleep
+#OPTION B: Call for help
+#OPTION C: Play outside
+#OPTION D: Continue chatting
+#ANSWER: B
+#EXPLAIN: Calling adults helps the fire be put out quickly and safely.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What is shown in the picture? (Wind turbine)
+#OPTION A: Solar panel
+#OPTION B: Wind turbine
+#OPTION C: Matches
+#OPTION D: Pampers
+#ANSWER: B
+#EXPLAIN: Wind turbines spin to generate clean electricity from wind power.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What is a drought?
+#OPTION A: Heavy rainfall
+#OPTION B: No rain for long time
+#OPTION C: Ice falling
+#OPTION D: Heavy snow
+#ANSWER: B
+#EXPLAIN: Droughts occur when an area receives very little rain for months.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What is the first thing to do in an emergency?
+#OPTION A: Stay calm
+#OPTION B: Run away
+#OPTION C: Hide alone
+#OPTION D: Close windows
+#ANSWER: A
+#EXPLAIN: Calm thinking helps people follow steps that keep everyone safe.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What is a cyclone?
+#OPTION A: Sunny day
+#OPTION B: Strong rotating windstorm
+#OPTION C: Type of cloud
+#OPTION D: A rainbow
+#ANSWER: B
+#EXPLAIN: Cyclones have powerful winds that can damage homes and trees.
+---
+#TOPIC: ICT Final Test
+#QUESTION: Name the device shown in the picture. (Laptop)
+#OPTION A: TV
+#OPTION B: Laptop
+#OPTION C: Speaker
+#OPTION D: Scanner
+#ANSWER: B
+#EXPLAIN: Laptops are portable computers used for learning, typing and browsing.
+---
+#TOPIC: ICT Final Test
+#QUESTION: Which device is used to input information into a computer?
+#OPTION A: Monitor
+#OPTION B: Printer
+#OPTION C: Keyboard
+#OPTION D: Speaker
+#ANSWER: C
+#EXPLAIN: Keyboards help users type words and numbers into the computer.
+---
+#TOPIC: ICT Final Test
+#QUESTION: Which is a computer device?
+#OPTION A: Flash drive
+#OPTION B: Fan
+#OPTION C: Blanket
+#OPTION D: Cupboard
+#ANSWER: A
+#EXPLAIN: Flash drives store information so it can be used on different computers.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What is the storage device shown used for?
+#OPTION A: Storing data
+#OPTION B: Drawing pictures
+#OPTION C: Cooking food
+#OPTION D: Making noise
+#ANSWER: A
+#EXPLAIN: Storage devices keep files safe for use at another time.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What is the use of a projector?
+#OPTION A: Print papers
+#OPTION B: Display images on a big screen
+#OPTION C: Store documents
+#OPTION D: Charge phones
+#ANSWER: B
+#EXPLAIN: Projectors show slides or videos clearly to bigger groups.
+---
+#TOPIC: ICT Final Test
+#QUESTION: Which is cyberbullying?
+#OPTION A: Posting kind messages
+#OPTION B: Hurting others online
+#OPTION C: Helping friends
+#OPTION D: Reading books
+#ANSWER: B
+#EXPLAIN: Cyberbullying includes sending mean messages or sharing hurtful posts.
+---
+#TOPIC: ICT Final Test
+#QUESTION: Which one is NOT a good online safety rule?
+#OPTION A: Keep passwords safe
+#OPTION B: Share private information
+#OPTION C: Be responsible online
+#OPTION D: Be kind to others
+#ANSWER: B
+#EXPLAIN: Private information should never be shared because strangers may misuse it.
+---
+#TOPIC: ICT Final Test
+#QUESTION: The icon shown is for which program? (Messenger)
+#OPTION A: WhatsApp
+#OPTION B: Facebook Messenger
+#OPTION C: TikTok
+#OPTION D: Google Play
+#ANSWER: B
+#EXPLAIN: Messenger uses a blue chat bubble to represent sending messages.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What is Scratch?
+#OPTION A: Messaging app
+#OPTION B: Program for making animations
+#OPTION C: Radio station
+#OPTION D: Big machine
+#ANSWER: B
+#EXPLAIN: Scratch lets children create animations by snapping coding blocks.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What helps robots feel, hear and see things?
+#OPTION A: Motors
+#OPTION B: Actuators
+#OPTION C: Sensors
+#OPTION D: Wheels
+#ANSWER: C
+#EXPLAIN: Sensors collect information, helping robots understand their environment.
+---
+#TOPIC: ICT Final Test
+#QUESTION: Which of the following is software?
+#OPTION A: Keyboard
+#OPTION B: Windows
+#OPTION C: Monitor
+#OPTION D: Paper
+#ANSWER: B
+#EXPLAIN: Software like Windows controls programs and makes computers function.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What is an internet search engine?
+#OPTION A: Helps find information online
+#OPTION B: Tool for cooking
+#OPTION C: Sport activity
+#OPTION D: Musical instrument
+#ANSWER: A
+#EXPLAIN: Search engines show helpful websites related to what you typed.
+---
+#TOPIC: ICT Final Test
+#QUESTION: Name the messaging application shown. (Messenger)
+#OPTION A: TikTok
+#OPTION B: Facebook Messenger
+#OPTION C: Gmail
+#OPTION D: Google Maps
+#ANSWER: B
+#EXPLAIN: Messenger icon is blue and used for chatting with others.
+---
+#TOPIC: ICT Final Test
+#QUESTION: Which energy is caused by movement?
+#OPTION A: Kinetic energy
+#OPTION B: Sound energy
+#OPTION C: Heat energy
+#OPTION D: Light energy
+#ANSWER: A
+#EXPLAIN: Moving objects create kinetic energy because of their motion.
+---
+#TOPIC: ICT Final Test
+#QUESTION: Which device helps display information?
+#OPTION A: Speaker
+#OPTION B: Monitor
+#OPTION C: Mouse
+#OPTION D: Flash drive
+#ANSWER: B
+#EXPLAIN: Monitors show computer work so users can read or watch.
+---
+#TOPIC: ICT Final Test
+#QUESTION: Which object shows light energy?
+#OPTION A: Torch
+#OPTION B: Book
+#OPTION C: Cup
+#OPTION D: Bed
+#ANSWER: A
+#EXPLAIN: Torches shine light making it easier to see in darkness.
+---
+#TOPIC: ICT Final Test
+#QUESTION: Which is a non-renewable energy source?
+#OPTION A: Wind
+#OPTION B: Water
+#OPTION C: Coal
+#OPTION D: Sunlight
+#ANSWER: C
+#EXPLAIN: Coal takes millions of years to form and cannot be replaced quickly.
+---
+#TOPIC: ICT Final Test
+#QUESTION: Which shows sound energy?
+#OPTION A: Whistle blowing
+#OPTION B: Light bulb
+#OPTION C: Candle
+#OPTION D: Book
+#ANSWER: A
+#EXPLAIN: Whistling creates vibrations that produce sound waves.
+---
+#TOPIC: ICT Final Test
+#QUESTION: Which is a man-made energy source?
+#OPTION A: Sun
+#OPTION B: Wind
+#OPTION C: Generator
+#OPTION D: Rainfall
+#ANSWER: C
+#EXPLAIN: Generators use fuel to create electricity for homes and schools.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What is an emergency?
+#OPTION A: Normal event
+#OPTION B: Situation needing quick action
+#OPTION C: Picnic day
+#OPTION D: Story time
+#ANSWER: B
+#EXPLAIN: Emergencies are serious situations requiring immediate adult help.
+---
+#TOPIC: ICT Final Test
+#QUESTION: Which person helps put out fires?
+#OPTION A: Builder
+#OPTION B: Firefighter
+#OPTION C: Cashier
+#OPTION D: Singer
+#ANSWER: B
+#EXPLAIN: Firefighters use hoses and gear to stop fires safely.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What is used to cook food using the sun?
+#OPTION A: Gas stove
+#OPTION B: Microwave
+#OPTION C: Solar cooker
+#OPTION D: Kettle
+#ANSWER: C
+#EXPLAIN: Solar cookers trap sunlight and turn it into cooking heat.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What is a clean source of energy?
+#OPTION A: Diesel
+#OPTION B: Petrol
+#OPTION C: Wind
+#OPTION D: Charcoal
+#ANSWER: C
+#EXPLAIN: Wind energy does not produce smoke or pollution.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What is used to light a fire?
+#OPTION A: Chalk
+#OPTION B: Matchstick
+#OPTION C: Scissors
+#OPTION D: Spoon
+#ANSWER: B
+#EXPLAIN: Matchsticks create flames when rubbed on a rough surface.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What is the safest way to use a candle?
+#OPTION A: Near curtains
+#OPTION B: On a stable surface
+#OPTION C: Under blankets
+#OPTION D: On plastic cloth
+#ANSWER: B
+#EXPLAIN: Stable surfaces prevent candles from falling and starting fires.
+---
+#TOPIC: ICT Final Test
+#QUESTION: Which icon below represents a chat app?
+#OPTION A: Messenger
+#OPTION B: Google Maps
+#OPTION C: YouTube
+#OPTION D: Excel
+#ANSWER: A
+#EXPLAIN: The Messenger bubble symbol stands for messaging and chatting.
+---
+#TOPIC: ICT Final Test
+#QUESTION: What device stores data permanently?
+#OPTION A: Monitor
+#OPTION B: Speaker
+#OPTION C: Hard drive
+#OPTION D: Mouse
+#ANSWER: C
+#EXPLAIN: Hard drives keep files saved even when power is switched off.
+---
+#TOPIC: ICT Final Test
+#QUESTION: Why must we not play with matches?
+#OPTION A: They are toys
+#OPTION B: They can start dangerous fires
+#OPTION C: They smell bad
+#OPTION D: They break easily
+#ANSWER: B
+#EXPLAIN: Matches can burn quickly and cause serious accidents if misused.
+---
+#TOPIC: ICT Final Test
+#QUESTION: Which is a harmful computer program?
+#OPTION A: Antivirus
+#OPTION B: Malware
+#OPTION C: Calculator
+#OPTION D: Camera
+#ANSWER: B
+#EXPLAIN: Malware damages files and can steal important information.
+---
+#TOPIC: ICT Final Test
+#QUESTION: Which energy helps plants make food?
+#OPTION A: Heat energy
+#OPTION B: Light energy
+#OPTION C: Sound energy
+#OPTION D: Kinetic energy
+#ANSWER: B
+#EXPLAIN: Plants use sunlight during photosynthesis to produce food.
+---
+#TOPIC: ICT Final Test
+#QUESTION: Which device shows moving pictures?
+#OPTION A: Radio
+#OPTION B: Monitor
+#OPTION C: Keyboard
+#OPTION D: Flash drive
+#ANSWER: B
+#EXPLAIN: Monitors display videos, pictures and animations for learning.
+---
+#TOPIC: ICT Final Test
+#QUESTION: Which instrument measures long distances outdoors?
+#OPTION A: Ruler
+#OPTION B: Measuring wheel
+#OPTION C: Balance
+#OPTION D: Pipette
+#ANSWER: B
+#EXPLAIN: Measuring wheels roll across ground to measure long distances easily.
+---
+
+`;
+
+// =======================================================
+//   LOCALSTORAGE MEMORY FOR ANSWERED QUESTIONS
+// =======================================================
+function loadAnswered() {
+  return JSON.parse(localStorage.getItem("answeredQuestionsPE") || "[]");
+}
+
+function saveAnswered(questionText) {
+  let arr = loadAnswered();
+  if (!arr.includes(questionText)) {
+    arr.push(questionText);
+    localStorage.setItem("answeredQuestionsPE", JSON.stringify(arr));
+  }
+}
+
+function filterAnsweredOut(fullList) {
+  const used = loadAnswered();
+  return fullList.filter(q => !used.includes(q.text));
+}
+
+// =======================================================
+//   PROGRESS BAR UPDATE FUNCTION
+// =======================================================
+function updateProgressBar() {
+  let answered = loadAnswered().length;
+  let total = rawQuestions.length;
+
+  let bar = document.getElementById("progressFill");
+  let text = document.getElementById("progressText");
+
+  if (!bar || !text) return;
+
+  let pct = Math.round((answered / total) * 100);
+  bar.style.width = pct + "%";
+  //text.textContent = `Your Progress: ${answered} / ${total} answered`;
+text.textContent = `Your Progress: ${answered} questions answered so far`;
+}
+
+
+  // =====================================================
+  // QBank PARSER  (QBank text -> array of JS question objects)
+  // =====================================================
+
+  function parseQBankText(text) {
+    const blocks = text.split(/\n---\s*\n/);
+    const questions = [];
+    const letters = ["A","B","C","D"];
+
+    for (const block of blocks) {
+      const lines = block
+        .split(/\n/)
+        .map(l => l.trim())
+        .filter(l => l.length > 0 && !l.startsWith("//"));
+
+      if (!lines.length) continue;
+
+      const fields = {};
+
+      for (const line of lines) {
+        if (!line.startsWith("#")) continue;
+        const idx = line.indexOf(":");
+        if (idx === -1) continue;
+        const key = line.slice(1, idx).trim();    // e.g. TOPIC, QUESTION, OPTION A
+        const value = line.slice(idx + 1).trim(); // rest of line
+        fields[key] = value;
+      }
+
+      if (!fields["QUESTION"]) continue;
+
+      const topic = fields["TOPIC"] || "";
+      const textQ = fields["QUESTION"];
+      const options = [];
+
+      letters.forEach(letter => {
+        const k = "OPTION " + letter;
+        if (fields[k]) options.push(fields[k]);
+      });
+
+      if (!options.length) continue;
+
+      const ansLetter = (fields["ANSWER"] || "").trim().toUpperCase();
+      let answerIndex = 0;
+      const idxLetter = letters.indexOf(ansLetter);
+      if (idxLetter !== -1) answerIndex = idxLetter;
+
+      const explanation = fields["EXPLAIN"] || "";
+
+      questions.push({
+        topic,
+        text: textQ,
+        options,
+        answerIndex,
+        explanation
+      });
+    }
+
+    return questions;
+  }
+
+  // Parse QBank into the same structure the old renderer used
+  const rawQuestions = parseQBankText(qbankText);
+
+  // === Utility: shuffle array in-place (Fisher–Yates) ===
+  function shuffle(arr){
+    for(let i=arr.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [arr[i],arr[j]]=[arr[j],arr[i]];
+    }
+    return arr;
+  }
+
+  const quizContainer = document.getElementById("quizContainer");
+  const resultBox = document.getElementById("resultBox");
+  const newQuizBtn = document.getElementById("newQuizBtn");
+  const submitBtn = document.getElementById("submitBtn");
+  const scoreDisplay = document.getElementById("scoreDisplay");
+
+  let currentQuestions = []; // 20 questions with shuffled options
+
+  function generateQuiz(){
+    quizContainer.innerHTML = "";
+    resultBox.style.display = "none";
+    resultBox.textContent = "";
+    scoreDisplay.textContent = "Score: 0/20 (0%)";
+
+    let pool = filterAnsweredOut([...rawQuestions]);
+
+if (pool.length === 0) {
+  quizContainer.innerHTML = "<h2>You have completed ALL QBank questions!</h2>";
+  submitBtn.style.display = "none";
+  return;
+}
+
+shuffle(pool);
+const selected = pool.slice(0, 20);
+
+
+    currentQuestions = selected.map(q=>{
+      const optObjs = q.options.map((t,i)=>({text:t,origIndex:i}));
+      shuffle(optObjs);
+      const correctIndex = optObjs.findIndex(o=>o.origIndex === q.answerIndex);
+      return {
+        topic: q.topic,
+        text: q.text,
+        options: optObjs.map(o=>o.text),
+        correctIndex,
+        explanation: q.explanation
+      };
+    });
+
+    currentQuestions.forEach((q,idx)=>{
+      const card = document.createElement("div");
+      card.className = "question-card";
+      card.id = "q-card-"+idx;
+
+      const header = document.createElement("div");
+      header.className = "question-header";
+      header.textContent = q.topic + " | Question " + (idx+1);
+      card.appendChild(header);
+
+      const qText = document.createElement("div");
+      qText.className = "question-text";
+      qText.textContent = q.text;
+      card.appendChild(qText);
+
+      const optsDiv = document.createElement("div");
+      optsDiv.className = "options";
+
+      q.options.forEach((opt,optIdx)=>{
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = "q-"+idx;
+        input.value = optIdx;
+        label.appendChild(input);
+        label.appendChild(document.createTextNode(opt));
+        optsDiv.appendChild(label);
+      });
+
+      card.appendChild(optsDiv);
+
+      const expDiv = document.createElement("div");
+      expDiv.className = "explanation";
+      expDiv.id = "exp-"+idx;
+      expDiv.style.display = "none";
+      card.appendChild(expDiv);
+
+      quizContainer.appendChild(card);
+    });
+  }
+
+  function submitAnswers(){
+    let score = 0;
+    let answered = 0;
+
+    currentQuestions.forEach((q,idx)=>{
+      const card = document.getElementById("q-card-"+idx);
+      card.classList.remove("correct","incorrect");
+      const radios = document.getElementsByName("q-"+idx);
+      let chosen = null;
+      for(const r of radios){
+        if(r.checked){
+          chosen = parseInt(r.value,10);
+          break;
+        }
+      }
+
+      const expDiv = document.getElementById("exp-"+idx);
+
+      if(chosen !== null){
+saveAnswered(q.text);
+
+        answered++;
+        const correctLetter = String.fromCharCode(65 + q.correctIndex);
+        const correctText = q.options[q.correctIndex];
+        let message = "Correct answer: " + correctLetter + ". " + correctText + ". " + q.explanation;
+
+        if(chosen === q.correctIndex){
+          score++;
+          card.classList.add("correct");
+          message = "✔ Correct. " + message;
+        }else{
+          card.classList.add("incorrect");
+          message = "✘ Incorrect. " + message;
+        }
+
+        expDiv.textContent = message;
+updateProgressBar();
+
+        expDiv.style.display = "block";
+      }else{
+        expDiv.style.display = "none";
+        expDiv.textContent = "";
+      }
+
+    });
+
+    const percent = Math.round((score/20)*100);
+    scoreDisplay.textContent = "Score: "+score+"/20 ("+percent+"%)";
+
+    resultBox.style.display = "block";
+    resultBox.textContent =
+      "You answered "+answered+" out of 20 questions. " +
+      "Score: "+score+"/20 ("+percent+"%).";
+  }
+
+  newQuizBtn.addEventListener("click", generateQuiz);
+  submitBtn.addEventListener("click", submitAnswers);
+
+  // First quiz on load
+  generateQuiz();
+updateProgressBar();
+
+// =======================================================
+//   RESET PROGRESS FEATURE
+// =======================================================
+document.getElementById("resetProgressBtn").onclick = function () {
+    let ask = confirm("Are you sure you want to reset all progress?");
+    if (!ask) return;
+
+    // Clear localStorage memory
+    localStorage.removeItem("answeredQuestionsPE");
+
+    // Update progress bar immediately
+    updateProgressBar();
+
+    // Generate a fresh quiz
+    generateQuiz();
+
+    alert("Progress has been fully reset.");
+};
+
+
+</script>
+</body>
+</html>
